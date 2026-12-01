@@ -266,7 +266,17 @@ fun checkForUpdate(current: String, onResult: (UpdateState) -> Unit) {
             if (conn.responseCode != 200) {
                 UpdateState.Failed("GitHub answered with code ${conn.responseCode}.")
             } else {
-                val body = conn.inputStream.bufferedReader().use { it.readText() }
+                val body = conn.inputStream.bufferedReader().use { r ->
+                    val sb = StringBuilder()
+                    val buf = CharArray(4096)
+                    while (true) {
+                        val n = r.read(buf)
+                        if (n < 0) break
+                        sb.append(buf, 0, n)
+                        if (sb.length > 1_000_000) throw IllegalStateException("response too large")
+                    }
+                    sb.toString()
+                }
                 val o = JSONObject(body)
                 val tag = o.optString("tag_name", "")
                 var apk: String? = null
@@ -291,6 +301,7 @@ fun checkForUpdate(current: String, onResult: (UpdateState) -> Unit) {
 }
 
 fun openUrl(ctx: Context, url: String) {
+    if (!url.startsWith(RELEASES_PREFIX)) return
     try {
         ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     } catch (e: Exception) {

@@ -1,68 +1,110 @@
-# Daily To-Do
+<div align="center">
 
-By **UB Labs**
+<img src="docs/banner.svg" alt="Daily To-Do" width="100%">
 
-![Daily To-Do logo](logo/logo-512.png)
+<br>
 
-A small daily task tracker: one list per day, priorities, a progress bar, moving unfinished tasks forward, and clearing completed ones. Tasks are stored on your device only.
+[![License: MIT](https://img.shields.io/badge/license-MIT-0E7466.svg)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/usamabhatti7/daily-todo?color=0E7466&label=release)](https://github.com/usamabhatti7/daily-todo/releases/latest)
+[![Build](https://github.com/usamabhatti7/daily-todo/actions/workflows/build.yml/badge.svg)](https://github.com/usamabhatti7/daily-todo/actions/workflows/build.yml)
+[![CodeQL](https://github.com/usamabhatti7/daily-todo/actions/workflows/codeql.yml/badge.svg)](https://github.com/usamabhatti7/daily-todo/actions/workflows/codeql.yml)
+![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Android%20%7C%20Web-0B3B34)
+![Local first](https://img.shields.io/badge/data-local--first-3CC4AE)
+![No tracking](https://img.shields.io/badge/tracking-none-3CC4AE)
 
-## Download for Windows
+**A small daily task tracker that lives on Windows, Android and the web.**
 
-**[Download DailyTodo-Setup.exe](https://github.com/usamabhatti7/daily-todo/releases/latest/download/DailyTodo-Setup.exe)** (always the latest version)
+<img src="docs/divider.svg" alt="" width="100%" height="6">
 
-1. Click the link above and save the file.
-2. Double-click `DailyTodo-Setup.exe`. If Windows SmartScreen warns, click **More info**, then **Run anyway**. The app is not code-signed yet.
-3. Open **Daily To-Do** from the Start menu.
+<img src="docs/demo.svg" alt="Animated preview: tasks are ticked off, the progress bar fills and confetti appears" width="720">
 
-No installer needed? Get [DailyTodo-Portable.exe](https://github.com/usamabhatti7/daily-todo/releases/latest/download/DailyTodo-Portable.exe). All versions and checksums are on the [Releases page](https://github.com/usamabhatti7/daily-todo/releases). To uninstall, use Windows **Settings > Apps > Installed apps**.
+</div>
 
-| Folder | What it is |
-|---|---|
-| `web/` | The app (HTML, CSS, JS, no external requests). Used by the Windows app and deployed to GitHub Pages. |
-| `desktop/` | Windows .exe installer (Tauri). |
-| `android/` | Native Android app (Kotlin, Jetpack Compose). |
-| `logo/` | Logo source (SVG) and PNGs, including the 512x512 Play Store icon. |
+<img src="docs/divider.svg" alt="" width="100%" height="6">
 
-## Android: install and updates
+## What it is
 
-Download `DailyTodo.apk` from the [latest release](https://github.com/usamabhatti7/daily-todo/releases/latest) and open it on your phone (Android asks you to allow installs from your browser once). Inside the app, tap **Updates** to check for a newer version and choose **Update now** or **Later**. Your tasks are kept.
+Daily To-Do keeps one task list per day. Tasks carry a priority, a progress bar shows how much of the day is done, and a History view keeps a permanent record of every task that was ever added, including the ones that were deleted or cleared. The same design runs on three platforms from one small codebase.
 
-The APK is only attached to a release when the repository has these four secrets (Settings > Secrets and variables > Actions): `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. The same key must be used for every release, otherwise Android refuses to update the app in place. Never commit the `.jks` file and keep two backups of it.
+## Features
 
-## How releases are made
+| | Windows | Web | Android |
+|---|:---:|:---:|:---:|
+| One list per day, with High, Medium and Low priority | ✅ | ✅ | ✅ |
+| Progress bar for the day | ✅ | ✅ | ✅ |
+| History of every task, with search, filters and restore | ✅ | ✅ | ✅ |
+| Calendar to jump to any day | ✅ | ✅ | ✅ |
+| Unfinished tasks carried forward from yesterday | ✅ | ✅ | ✅ |
+| Animations and a confetti burst when the day is complete | ✅ | ✅ | — |
+| Light and dark appearance | follows system | follows system | System, Light or Dark |
+| Update check | automatic at start | not needed | Updates button |
+| Storage | on the device | in the browser | on the device |
 
-Pushing a version tag (for example `v1.1`) builds everything and attaches the Windows installer and a SHA256SUMS.txt checksum file to a GitHub Release.
+## Platforms
 
-## Build locally
+| Platform | Built with | Where it lives |
+|---|---|---|
+| Windows | [Tauri](https://tauri.app) shell around the web app | [`desktop/`](desktop) • installer on the [Releases](https://github.com/usamabhatti7/daily-todo/releases/latest) page |
+| Web | HTML, CSS and JavaScript, no frameworks and no dependencies | [`web/`](web) • published with GitHub Pages |
+| Android | Kotlin and Jetpack Compose | [`android/`](android) • APK on the [Releases](https://github.com/usamabhatti7/daily-todo/releases/latest) page |
 
-**Windows .exe** (needs Node.js LTS and Rust with the C++ Build Tools):
+## How it fits together
+
+```mermaid
+flowchart LR
+    W["web/<br/>HTML + CSS + JS"] --> D["Windows app<br/>(Tauri shell)"]
+    W --> P["Web version<br/>(GitHub Pages)"]
+    A["android/<br/>Kotlin + Compose"] --> M["Android app"]
+    G["GitHub Actions"] -. builds .-> D
+    G -. builds .-> M
+    G -. deploys .-> P
+    D -. "update check" .-> R["GitHub Releases"]
+    M -. "update check" .-> R
+```
+
+## Privacy and security
+
+- Tasks are stored on the device (or in the browser) and are never sent anywhere.
+- There are no accounts, no analytics and no advertising.
+- The only network request is the update check against this repository's GitHub releases.
+- The Windows and web versions run under a strict Content Security Policy with no inline scripts or styles.
+- The Android app disables cloud backup of its data and allows only HTTPS traffic.
+- Every release ships with a `SHA256SUMS.txt` checksum file.
+
+The full review is in [`docs/SECURITY-AUDIT.md`](docs/SECURITY-AUDIT.md), and the reporting policy is in [`SECURITY.md`](SECURITY.md).
+
+## Project layout
 
 ```
-cd desktop
-npm install
-npm run build
+daily-todo/
+├── web/        the app: index.html, styles.css, app.js
+├── desktop/    Tauri project that wraps web/ as a Windows app
+├── android/    native Android app
+├── logo/       logo source and exports
+├── docs/       build notes, release notes, security audit, README graphics
+└── scripts/    version bump helper
 ```
 
-Installer: `desktop/src-tauri/target/release/bundle/nsis/`
+## Documentation
 
-**Android** (needs Android Studio): open the `android/` folder and press Run, or Build > Build APK(s).
+- [Building from source](docs/BUILDING.md)
+- [Releasing a version](docs/RELEASING.md)
+- [Security audit](docs/SECURITY-AUDIT.md)
+- [Changelog](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md)
 
-## Releasing a new version
+## Roadmap
 
-```
-./scripts/bump-version.sh 1.2      # updates every version number
-# add a "## v1.2" section to CHANGELOG.md
-git commit -am "v1.2" && git tag v1.2 && git push && git push --tags
-```
+- Optional sign-in with a Google account to share one list between the Windows and Android apps
 
-## Publishing to Google Play
+## Open source
 
-Play needs a signed Android App Bundle, an app signing key you keep safe, a privacy policy URL, and (for new personal accounts) a closed test with 12 testers for 14 days. Check Google's Play Console help for current rules.
+Daily To-Do is open source under the [MIT License](LICENSE). Anyone is free to use, copy, modify and distribute it. Third-party components are listed in [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
-## Security
+<div align="center">
 
-See [SECURITY.md](SECURITY.md). Verify a download with `certutil -hashfile <file> SHA256` and compare it with `SHA256SUMS.txt` on the release.
+<img src="docs/divider.svg" alt="" width="100%" height="6">
 
-## License
+Made by **UB Labs**
 
-Proprietary. Copyright (c) 2026 Usama Bhatti, trading as UB Labs. All rights reserved. See [LICENSE](LICENSE).
+</div>

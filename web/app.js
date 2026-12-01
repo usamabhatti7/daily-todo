@@ -1,4 +1,6 @@
 (function(){
+  // Pages cannot send frame-ancestors headers, so refuse to run inside someone else’s frame
+  if(window.top!==window.self){document.documentElement.style.display="none";try{window.top.location=window.self.location.href;}catch(e){}return;}
   var KEY="daily-todo-v1";
   var state={tasks:{}};
   function clean(p){

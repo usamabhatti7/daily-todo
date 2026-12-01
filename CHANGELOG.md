@@ -1,5 +1,14 @@
 # Daily To-Do changelog
 
+## v2.5
+- The project is now open source under the MIT License (replaces the proprietary licence of v1.3 to v2.4)
+- New README: descriptive, with an animated banner, an animated preview, a feature table and an architecture diagram
+- Instructions moved out of the README into docs/BUILDING.md and docs/RELEASING.md, plus a CONTRIBUTING.md
+- Security audit of the web, Windows and Android apps, published as docs/SECURITY-AUDIT.md
+- Web and Windows: the page refuses to run inside another site's frame and sends no referrer
+- Android: the update check limits the size of GitHub's reply and re-validates the download link before opening it
+- CodeQL static analysis workflow, and setup-java v5 in the Android build
+
 ## v2.4 (Windows app)
 - The Windows app now checks for a newer version automatically a moment after it starts
 - If one exists, a banner offers Update now (opens the installer download in your browser) or Later (asks again after one day)

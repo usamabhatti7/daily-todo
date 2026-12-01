@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="Daily To-Do">
+<title>Daily To-Do</title>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#0E7466"/><stop offset="1" stop-color="#0B3B34"/>
+  </linearGradient>
+  <clipPath id="c"><rect width="1200" height="320" rx="28"/></clipPath>
+</defs>
+<g clip-path="url(#c)">
+  <rect width="1200" height="320" fill="url(#bg)"/>
+  <circle cx="703" cy="282" r="4" fill="#fff" fill-opacity="0.14"><animate attributeName="cy" values="282;254;282" dur="8s" repeatCount="indefinite"/><animate attributeName="fill-opacity" values="0.05;0.22;0.05" dur="8s" repeatCount="indefinite"/></circle><circle cx="138" cy="58" r="9" fill="#fff" fill-opacity="0.14"><animate attributeName="cy" values="58;30;58" dur="9s" repeatCount="indefinite"/><animate attributeName="fill-opacity" values="0.05;0.22;0.05" dur="9s" repeatCount="indefinite"/></circle><circle cx="232" cy="133" r="7" fill="#fff" fill-opacity="0.14"><animate attributeName="cy" values="133;105;133" dur="5s" repeatCount="indefinite"/><animate attributeName="fill-opacity" values="0.05;0.22;0.05" dur="5s" repeatCount="indefinite"/></circle><circle cx="1079" cy="94" r="3" fill="#fff" fill-opacity="0.14"><animate attributeName="cy" values="94;66;94" dur="5s" repeatCount="indefinite"/><animate attributeName="fill-opacity" values="0.05;0.22;0.05" dur="5s" repeatCount="indefinite"/></circle><circle cx="928" cy="147" r="3" fill="#fff" fill-opacity="0.14"><animate attributeName="cy" values="147;119;147" dur="6s" repeatCount="indefinite"/><animate attributeName="fill-opacity" values="0.05;0.22;0.05" dur="6s" repeatCount="indefinite"/></circle><circle cx="225" cy="181" r="6" fill="#fff" fill-opacity="0.14"><animate attributeName="cy" values="181;153;181" dur="5s" repeatCount="indefinite"/><animate attributeName="fill-opacity" values="0.05;0.22;0.05" dur="5s" repeatCount="indefinite"/></circle><circle cx="293" cy="282" r="4" fill="#fff" fill-opacity="0.14"><animate attributeName="cy" values="282;254;282" dur="10s" repeatCount="indefinite"/><animate attributeName="fill-opacity" values="0.05;0.22;0.05" dur="10s" repeatCount="indefinite"/></circle><circle cx="166" cy="187" r="7" fill="#fff" fill-opacity="0.14"><animate attributeName="cy" values="187;159;187" dur="8s" repeatCount="indefinite"/><animate attributeName="fill-opacity" values="0.05;0.22;0.05" dur="8s" repeatCount="indefinite"/></circle><circle cx="141" cy="289" r="4" fill="#fff" fill-opacity="0.14"><animate attributeName="cy" values="289;261;289" dur="5s" repeatCount="indefinite"/><animate attributeName="fill-opacity" values="0.05;0.22;0.05" dur="5s" repeatCount="indefinite"/></circle><circle cx="312" cy="114" r="6" fill="#fff" fill-opacity="0.14"><animate attributeName="cy" values="114;86;114" dur="6s" repeatCount="indefinite"/><animate attributeName="fill-opacity" values="0.05;0.22;0.05" dur="6s" repeatCount="indefinite"/></circle><circle cx="1147" cy="70" r="7" fill="#fff" fill-opacity="0.14"><animate attributeName="cy" values="70;42;70" dur="7s" repeatCount="indefinite"/><animate attributeName="fill-opacity" values="0.05;0.22;0.05" dur="7s" repeatCount="indefinite"/></circle><circle cx="410" cy="66" r="7" fill="#fff" fill-opacity="0.14"><animate attributeName="cy" values="66;38;66" dur="9s" repeatCount="indefinite"/><animate attributeName="fill-opacity" values="0.05;0.22;0.05" dur="9s" repeatCount="indefinite"/></circle><circle cx="424" cy="135" r="3" fill="#fff" fill-opacity="0.14"><animate attributeName="cy" values="135;107;135" dur="9s" repeatCount="indefinite"/><animate attributeName="fill-opacity" values="0.05;0.22;0.05" dur="9s" repeatCount="indefinite"/></circle><circle cx="168" cy="184" r="3" fill="#fff" fill-opacity="0.14"><animate attributeName="cy" values="184;156;184" dur="9s" repeatCount="indefinite"/><animate attributeName="fill-opacity" values="0.05;0.22;0.05" dur="9s" repeatCount="indefinite"/></circle>
+  <path fill="#fff" fill-opacity="0.07" d="M0 236 C 200 196 400 276 600 236 S 1000 196 1200 236 V320 H0Z">
+  <animate attributeName="d" dur="9s" repeatCount="indefinite" values="M0 236 C 200 196 400 276 600 236 S 1000 196 1200 236 V320 H0Z;M0 246 C 200 286 400 206 600 246 S 1000 286 1200 246 V320 H0Z;M0 236 C 200 196 400 276 600 236 S 1000 196 1200 236 V320 H0Z"/>
+</path>
+<path fill="#fff" fill-opacity="0.06" d="M0 262 C 250 232 450 292 700 262 S 1050 232 1200 262 V320 H0Z">
+  <animate attributeName="d" dur="13s" repeatCount="indefinite" values="M0 262 C 250 232 450 292 700 262 S 1050 232 1200 262 V320 H0Z;M0 256 C 250 296 450 226 700 256 S 1050 296 1200 256 V320 H0Z;M0 262 C 250 232 450 292 700 262 S 1050 232 1200 262 V320 H0Z"/>
+</path>
+</g>
+<g transform="translate(86,88)">
+  <g>
+    <animateTransform attributeName="transform" type="scale" values="1;1.07;1" dur="3.2s" repeatCount="indefinite" additive="sum"/>
+    <rect width="132" height="132" rx="30" fill="#ffffff" fill-opacity="0.16"/>
+    <g transform="scale(0.2578)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M104 170l26 26 50-56M104 256l26 26 50-56" stroke-width="26" stroke-dasharray="190" stroke-dashoffset="190">
+        <animate attributeName="stroke-dashoffset" values="190;0;0;190" keyTimes="0;0.25;0.9;1" dur="6s" repeatCount="indefinite"/>
+      </path>
+      <circle cx="142" cy="342" r="30" stroke-width="22" opacity=".7"/>
+      <path d="M228 170h162M228 256h162" stroke-width="28"/>
+      <path d="M228 342h112" stroke-width="28" opacity=".55"/>
+    </g>
+  </g>
+</g>
+<text x="300" y="150" font-size="76" font-weight="800" fill="#ffffff" font-family="Segoe UI, -apple-system, Roboto, Helvetica, Arial, sans-serif" letter-spacing="-1">Daily To-Do
+  <animate attributeName="opacity" values="0;1" dur="0.9s" fill="freeze"/>
+</text>
+<text x="300" y="216" font-size="30" fill="#CDEBE5" font-family="Segoe UI, -apple-system, Roboto, Helvetica, Arial, sans-serif" opacity="0">Plan your day. Tick it off. Keep the record.<animate attributeName="opacity" dur="9s" repeatCount="indefinite" keyTimes="0;0.03;0.3033;0.3333;1" values="0;1;1;0;0" /><animateTransform attributeName="transform" dur="9s" repeatCount="indefinite" keyTimes="0;0.04;0.3033;0.3333;1" values="0 10;0 0;0 0;0 -8;0 -8" type="translate"/></text><text x="300" y="216" font-size="30" fill="#CDEBE5" font-family="Segoe UI, -apple-system, Roboto, Helvetica, Arial, sans-serif" opacity="0">Windows  ·  Android  ·  Web<animate attributeName="opacity" dur="9s" repeatCount="indefinite" keyTimes="0;0.3333;0.3633;0.6367;0.6667;1" values="0;0;1;1;0;0" /><animateTransform attributeName="transform" dur="9s" repeatCount="indefinite" keyTimes="0;0.3333;0.3733;0.6367;0.6667;1" values="0 10;0 10;0 0;0 0;0 -8;0 -8" type="translate"/></text><text x="300" y="216" font-size="30" fill="#CDEBE5" font-family="Segoe UI, -apple-system, Roboto, Helvetica, Arial, sans-serif" opacity="0">Local-first. No accounts. Open source.<animate attributeName="opacity" dur="9s" repeatCount="indefinite" keyTimes="0;0.6667;0.6967;0.97;1" values="0;0;1;1;0" /><animateTransform attributeName="transform" dur="9s" repeatCount="indefinite" keyTimes="0;0.6667;0.7067;0.97;1" values="0 10;0 10;0 0;0 0;0 -8" type="translate"/></text>
+<text x="1164" y="296" font-size="15" fill="#CDEBE5" fill-opacity="0.8" text-anchor="end" font-family="Segoe UI, -apple-system, Roboto, Helvetica, Arial, sans-serif">by UB Labs</text>
+</svg>

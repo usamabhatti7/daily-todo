@@ -1,6 +1,6 @@
 # Third-party components
 
-These keep their own licences. Check each project for the current terms.
+Daily To-Do itself is released under the MIT License (see LICENSE). The components below keep their own licences.
 
 - Tauri (desktop shell) - MIT or Apache-2.0
 - tauri-plugin-opener (opens the download page in your browser) - MIT or Apache-2.0
