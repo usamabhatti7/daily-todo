@@ -142,3 +142,11 @@ li.task.pop.done .txt{animation:fadetxt .5s ease}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+
+/* ---- update banner (Windows app) ---- */
+.update{display:none;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--accent);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.update.show{display:flex}
+.update .msg{flex:1 1 220px;overflow-wrap:anywhere}
+.update .prim{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+#checkUpd{display:none}
+.desktop #checkUpd{display:inline}

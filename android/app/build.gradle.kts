@@ -2,7 +2,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 android {
     namespace = "com.usama.dailytodo"
     compileSdk = 36
-    defaultConfig { applicationId = "com.usama.dailytodo"; minSdk = 26; targetSdk = 36; versionCode = 13; versionName = "2.3" }
+    defaultConfig { applicationId = "com.usama.dailytodo"; minSdk = 26; targetSdk = 36; versionCode = 14; versionName = "2.4" }
     signingConfigs {
         create("release") {
             val ks = System.getenv("KEYSTORE_FILE")

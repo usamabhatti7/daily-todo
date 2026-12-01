@@ -200,6 +200,73 @@
   $("tabDay").onclick=function(){setView(false);};
   $("tabHist").onclick=function(){setView(true);};
   $("q").oninput=renderHist; $("hf").onchange=renderHist;
+  // ---- Update check (Windows app only) ----
+  var RELEASES_API="https://api.github.com/repos/usamabhatti7/daily-todo/releases/latest";
+  var RELEASES_PREFIX="https://github.com/usamabhatti7/daily-todo/releases/";
+  var isDesktop=!!window.__TAURI_INTERNALS__;
+  function currentVersion(){
+    var el=document.querySelector(".ver"), m=/v(\d+(?:\.\d+)*)/.exec(el?el.textContent:"");
+    return m?m[1]:"0";
+  }
+  function vparts(v){return String(v).replace(/^v/,"").split(".").map(function(p){return parseInt(p,10)||0;});}
+  function isNewer(a,b){
+    var x=vparts(a),y=vparts(b),n=Math.max(x.length,y.length);
+    for(var i=0;i<n;i++){var p=x[i]||0,q=y[i]||0;if(p!==q)return p>q;}
+    return false;
+  }
+  function showUpdate(msg,actions){
+    var box=$("update"); box.textContent="";
+    var s=document.createElement("span"); s.className="msg"; s.textContent=msg; box.appendChild(s);
+    (actions||[]).forEach(function(a){
+      var b=document.createElement("button"); b.className="chip"+(a.primary?" prim":""); b.textContent=a.label; b.onclick=a.run; box.appendChild(b);
+    });
+    box.classList.add("show");
+  }
+  function hideUpdate(){$("update").classList.remove("show");}
+  function openExternal(url){
+    if(url.indexOf(RELEASES_PREFIX)!==0)return;
+    try{
+      window.__TAURI_INTERNALS__.invoke("plugin:opener|open_url",{url:url}).catch(function(){
+        showUpdate("Couldn\u2019t open your browser. Download it here: "+url,[{label:"OK",run:hideUpdate}]);
+      });
+    }catch(e){}
+  }
+  function checkUpdates(manual){
+    var ctl=new AbortController(), t=setTimeout(function(){ctl.abort();},8000);
+    fetch(RELEASES_API,{headers:{Accept:"application/vnd.github+json"},signal:ctl.signal,cache:"no-store"})
+      .then(function(r){if(!r.ok)throw new Error("status "+r.status);return r.json();})
+      .then(function(o){
+        clearTimeout(t);
+        var tag=String(o.tag_name||""), cur=currentVersion();
+        if(!tag||!isNewer(tag,cur)){
+          if(manual)showUpdate("You\u2019re up to date. Daily To-Do v"+cur+" is the latest version.",[{label:"OK",run:hideUpdate}]);
+          return;
+        }
+        var ver=tag.replace(/^v/,""), url=RELEASES_PREFIX+"latest";
+        (o.assets||[]).forEach(function(a){
+          if(a&&a.name==="DailyTodo-Setup.exe"&&typeof a.browser_download_url==="string"&&a.browser_download_url.indexOf(RELEASES_PREFIX)===0)url=a.browser_download_url;
+        });
+        if(!manual){
+          try{var later=JSON.parse(localStorage.getItem("daily-todo-update-later")||"null");
+            if(later&&later.version===ver&&later.until>Date.now())return;}catch(e){}
+        }
+        showUpdate("Version "+ver+" is available (you have v"+cur+"). Choose Update now to download the installer, then run it. Your tasks are kept.",[
+          {label:"Update now",primary:true,run:function(){openExternal(url);hideUpdate();}},
+          {label:"Later",run:function(){
+            try{localStorage.setItem("daily-todo-update-later",JSON.stringify({version:ver,until:Date.now()+86400000}));}catch(e){}
+            hideUpdate();}}
+        ]);
+      })
+      .catch(function(){
+        clearTimeout(t);
+        if(manual)showUpdate("Couldn\u2019t check for updates. Check your internet connection and try again.",[{label:"OK",run:hideUpdate}]);
+      });
+  }
+  if(isDesktop){
+    document.body.classList.add("desktop");
+    $("checkUpd").onclick=function(){checkUpdates(true);};
+    setTimeout(function(){checkUpdates(false);},1500);
+  }
   render();
 
 })();

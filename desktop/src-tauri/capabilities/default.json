@@ -1,0 +1,20 @@
+{
+  "identifier": "default",
+  "description": "The app may only open this repository's release pages in the browser.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        {
+          "url": "https://github.com/usamabhatti7/daily-todo/releases/*"
+        },
+        {
+          "url": "https://github.com/usamabhatti7/daily-todo/releases/**"
+        }
+      ]
+    }
+  ]
+}

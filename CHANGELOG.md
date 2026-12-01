@@ -1,5 +1,11 @@
 # Daily To-Do changelog
 
+## v2.4 (Windows app)
+- The Windows app now checks for a newer version automatically a moment after it starts
+- If one exists, a banner offers Update now (opens the installer download in your browser) or Later (asks again after one day)
+- New Check for updates link next to the version at the bottom, which also says when you are up to date
+- The app may only open this repository's release pages, and may only contact the GitHub releases API
+
 ## v2.3 (Android)
 - The calendar is now a compact popover under the date, like the Windows one, instead of a large dialog
 - New Updates button: checks GitHub for a newer version and offers Update now or Later

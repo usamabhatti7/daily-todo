@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Daily To-Do</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20512%20512%22%20width=%22512%22%20height=%22512%22%3E%3Crect%20width=%22512%22%20height=%22512%22%20rx=%22112%22%20fill=%22%230E7466%22/%3E%3Cg%20fill=%22none%22%20stroke=%22%23fff%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22M104%20170l26%2026%2050-56M104%20256l26%2026%2050-56%22%20stroke-width=%2226%22/%3E%3Ccircle%20cx=%22142%22%20cy=%22342%22%20r=%2230%22%20stroke-width=%2222%22%20opacity=%22.7%22/%3E%3Cpath%20d=%22M228%20170h162M228%20256h162%22%20stroke-width=%2228%22/%3E%3Cpath%20d=%22M228%20342h112%22%20stroke-width=%2228%22%20opacity=%22.55%22/%3E%3C/g%3E%3C/svg%3E">
@@ -10,6 +10,7 @@
 </head>
 <body>
 <div class="wrap">
+  <div id="update" class="update" role="status"></div>
   <div class="tabs" role="group" aria-label="View"><button id="tabDay" aria-pressed="true">Tasks</button><button id="tabHist" aria-pressed="false">History</button></div>
   <div class="nav day-only">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="36" height="36" aria-hidden="true" class="logo"><rect width="512" height="512" rx="112" fill="#0E7466"/><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M104 170l26 26 50-56M104 256l26 26 50-56" stroke-width="26"/><circle cx="142" cy="342" r="30" stroke-width="22" opacity=".7"/><path d="M228 170h162M228 256h162" stroke-width="28"/><path d="M228 342h112" stroke-width="28" opacity=".55"/></g></svg>
@@ -64,7 +65,7 @@
     </div>
     <div id="histList"></div>
   </div>
-  <p class="sub ver">Daily To-Do v2.3 · UB Labs</p>
+  <p class="sub ver">Daily To-Do v2.4 · UB Labs <button id="checkUpd" class="mini" type="button">Check for updates</button></p>
 </div>
 
 <script src="app.js" defer></script>
