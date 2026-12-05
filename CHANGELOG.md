@@ -1,5 +1,8 @@
 # Daily To-Do changelog
 
+## v2.6
+- README now has a Downloads section with direct links to the latest Windows installer, portable executable, Android APK, web version and checksums
+
 ## v2.5
 - The project is now open source under the MIT License (replaces the proprietary licence of v1.3 to v2.4)
 - New README: descriptive, with an animated banner, an animated preview, a feature table and an architecture diagram
