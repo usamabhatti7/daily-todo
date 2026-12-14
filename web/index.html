@@ -11,6 +11,7 @@
 </head>
 <body>
 <div class="wrap">
+  <div id="notice" class="notice" role="status"></div>
   <div id="update" class="update" role="status"></div>
   <div class="tabs" role="group" aria-label="View"><button id="tabDay" aria-pressed="true">Tasks</button><button id="tabHist" aria-pressed="false">History</button></div>
   <div class="nav day-only">
@@ -49,7 +50,6 @@
   <ul id="list"></ul>
 
   <div class="foot">
-    <button id="carry">Move unfinished tasks from yesterday</button>
     <button id="clearDone">Clear completed</button>
   </div>
   </div>
@@ -66,7 +66,7 @@
     </div>
     <div id="histList"></div>
   </div>
-  <p class="sub ver">Daily To-Do v2.6 · UB Labs <button id="checkUpd" class="mini" type="button">Check for updates</button></p>
+  <p class="sub ver">Daily To-Do v2.7 · UB Labs <button id="checkUpd" class="mini" type="button">Check for updates</button></p>
 </div>
 
 <script src="app.js" defer></script>

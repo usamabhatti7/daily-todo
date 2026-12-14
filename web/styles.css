@@ -150,3 +150,7 @@ li.task.pop.done .txt{animation:fadetxt .5s ease}
 .update .prim{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
 #checkUpd{display:none}
 .desktop #checkUpd{display:inline}
+
+/* ---- carry-over notice ---- */
+.notice{display:none;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.notice.show{display:block;animation:rise .35s ease both}

@@ -54,7 +54,7 @@ Daily To-Do keeps one task list per day. Tasks carry a priority, a progress bar 
 | Progress bar for the day | ✅ | ✅ | ✅ |
 | History of every task, with search, filters and restore | ✅ | ✅ | ✅ |
 | Calendar to jump to any day | ✅ | ✅ | ✅ |
-| Unfinished tasks carried forward from yesterday | ✅ | ✅ | ✅ |
+| Unfinished tasks moved to today automatically | ✅ | ✅ | ✅ |
 | Animations and a confetti burst when the day is complete | ✅ | ✅ | — |
 | Light and dark appearance | follows system | follows system | System, Light or Dark |
 | Update check | automatic at start | not needed | Updates button |

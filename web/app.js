@@ -119,9 +119,6 @@
 
     fx.enter=null;fx.pop=null;
     if(fx.celebrate){fx.celebrate=false;celebrate();}
-    var prevOpen=(state.tasks[shift(cur,-1)]||[]).filter(function(t){return !t.done&&!t.hidden;}).length;
-    $("carry").style.display=prevOpen?"":"none";
-    $("carry").textContent="Move "+prevOpen+" unfinished "+(prevOpen===1?"task":"tasks")+" from the day before";
     $("clearDone").style.display=done?"":"none";
     if(document.body.classList.contains("hist"))renderHist();
   }
@@ -141,13 +138,6 @@
   $("dateTitle").onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openPicker();}};
   $("pick").onchange=function(e){if(e.target.value){slideTo(e.target.value);cur=e.target.value;editing=null;render();}};
   $("clearDone").onclick=function(){tasks().forEach(function(t){if(t.done&&!t.hidden)t.hidden="cleared";});save();render();};
-  $("carry").onclick=function(){
-    var py=shift(cur,-1), src=state.tasks[py]||[];
-    var moved=src.filter(function(t){return !t.done&&!t.hidden;});
-    moved.forEach(function(t){tasks().push(t);});
-    state.tasks[py]=src.filter(function(t){return moved.indexOf(t)<0;});
-    save(py); save(cur); render();
-  };
   document.querySelectorAll(".filters button").forEach(function(b){
     b.onclick=function(){
       filter=b.dataset.f;
@@ -269,6 +259,34 @@
     $("checkUpd").onclick=function(){checkUpdates(true);};
     setTimeout(function(){checkUpdates(false);},1500);
   }
+  // ---- Automatic carry-over: unfinished tasks from earlier days move to today ----
+  function carryOver(){
+    var today=fmt(new Date()), moved=[];
+    Object.keys(state.tasks).filter(function(d){return d<today;}).sort().forEach(function(d){
+      var keep=[];
+      (state.tasks[d]||[]).forEach(function(t){if(!t.done&&!t.hidden)moved.push(t);else keep.push(t);});
+      state.tasks[d]=keep;
+    });
+    if(moved.length){state.tasks[today]=(state.tasks[today]||[]).concat(moved);saveLocal();}
+    return moved.length;
+  }
+  var noticeTimer=null;
+  function showNotice(msg){
+    var n=$("notice"); n.textContent=msg; n.classList.add("show");
+    clearTimeout(noticeTimer); noticeTimer=setTimeout(function(){n.classList.remove("show");},6000);
+  }
+  // Runs at start, when the window returns to the foreground, and every minute (covers midnight)
+  function rollover(){
+    var now=fmt(new Date()), changed=false;
+    if(now!==todayStr){var wasToday=(cur===todayStr);todayStr=now;if(wasToday)cur=now;changed=true;}
+    var n=carryOver();
+    if(n){changed=true;showNotice(n+(n===1?" unfinished task was":" unfinished tasks were")+" moved to today.");}
+    return changed;
+  }
+  document.addEventListener("visibilitychange",function(){if(!document.hidden&&rollover())render();});
+  window.addEventListener("focus",function(){if(rollover())render();});
+  setInterval(function(){if(rollover())render();},60000);
+  rollover();
   render();
 
 })();

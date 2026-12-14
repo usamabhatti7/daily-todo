@@ -1,5 +1,12 @@
 # Daily To-Do changelog
 
+## v2.7
+- Unfinished tasks from earlier days now move to today automatically, in the Windows, web and Android apps
+- It happens when the app starts, when it returns to the foreground, and (Windows and web) when the clock passes midnight
+- A short message tells how many tasks were moved
+- Finished, deleted and cleared tasks stay on their own day, so History is unchanged
+- The manual "Move unfinished tasks from yesterday" button is removed, because it is no longer needed
+
 ## v2.6
 - README now has a Downloads section with direct links to the latest Windows installer, portable executable, Android APK, web version and checksums
 

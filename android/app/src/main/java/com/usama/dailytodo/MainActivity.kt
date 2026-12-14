@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -137,6 +138,14 @@ fun AppTheme(dark: Boolean, content: @Composable () -> Unit) {
 }
 
 class MainActivity : ComponentActivity() {
+    // Incremented every time the app comes to the foreground, which triggers the carry-over check
+    private var resumeTick by mutableIntStateOf(0)
+
+    override fun onResume() {
+        super.onResume()
+        resumeTick++
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val store = Store(this)
@@ -148,7 +157,7 @@ class MainActivity : ComponentActivity() {
                 else -> isSystemInDarkTheme()
             }
             AppTheme(dark) {
-                TodoApp(store, mode) { m -> mode = m; store.theme = m }
+                TodoApp(store, mode, resumeTick) { m -> mode = m; store.theme = m }
             }
         }
     }
@@ -156,6 +165,22 @@ class MainActivity : ComponentActivity() {
 
 private val priLabels = listOf("High", "Medium", "Low")
 private val priColors = listOf(Color(0xFFC2410C), Color(0xFFA16207), Color(0xFF2563A8))
+
+// Moves every unfinished, visible task from days before `today` onto `today`.
+fun carryOver(data: Map<String, List<Task>>, today: LocalDate): Pair<Map<String, List<Task>>, Int> {
+    val todayKey = today.toString()
+    val moved = mutableListOf<Task>()
+    val result = data.toMutableMap()
+    for (k in data.keys.sorted()) {
+        if (k >= todayKey) continue
+        val list = data[k] ?: continue
+        moved.addAll(list.filter { !it.done && it.hidden == 0 })
+        result[k] = list.filter { it.done || it.hidden != 0 }
+    }
+    if (moved.isEmpty()) return data to 0
+    result[todayKey] = (result[todayKey] ?: emptyList()) + moved
+    return result to moved.size
+}
 
 @Composable
 fun ThemeMenu(mode: Int, onTheme: (Int) -> Unit) {
@@ -319,15 +344,35 @@ fun appVersion(): String {
 }
 
 @Composable
-fun TodoApp(store: Store, themeMode: Int = 0, onTheme: (Int) -> Unit = {}) {
+fun TodoApp(store: Store, themeMode: Int = 0, resumeTick: Int = 0, onTheme: (Int) -> Unit = {}) {
     var data by remember { mutableStateOf(store.load()) }
     var day by remember { mutableStateOf(LocalDate.now()) }
     var tab by remember { mutableIntStateOf(0) }
+    var lastToday by remember { mutableStateOf(LocalDate.now()) }
     var updateState by remember { mutableStateOf<UpdateState?>(null) }
     val ver = appVersion()
     val ctx = LocalContext.current
 
     fun put(changes: Map<String, List<Task>>) { data = data + changes; store.save(data) }
+
+    // At start and whenever the app returns to the foreground: unfinished tasks from earlier days move to today
+    LaunchedEffect(resumeTick) {
+        val today = LocalDate.now()
+        if (today != lastToday) {
+            lastToday = today
+            day = today
+        }
+        val (next, moved) = carryOver(data, today)
+        if (moved > 0) {
+            data = next
+            store.save(next)
+            Toast.makeText(
+                ctx,
+                if (moved == 1) "1 unfinished task moved to today" else "$moved unfinished tasks moved to today",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -413,8 +458,6 @@ fun ColumnScope.DayScreen(
     val tasks = all.filter { it.hidden == 0 }.sortedWith(compareBy({ it.done }, { it.pri }))
     val done = tasks.count { it.done }
     val frac = if (tasks.isEmpty()) 0f else done.toFloat() / tasks.size
-    val pk = day.minusDays(1).toString()
-    val prevOpen = (data[pk] ?: emptyList()).filter { !it.done && it.hidden == 0 }
 
     fun addTask() {
         val v = text.trim()
@@ -484,12 +527,6 @@ fun ColumnScope.DayScreen(
         }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (prevOpen.isNotEmpty()) TextButton(onClick = {
-            put(mapOf(
-                key to all + prevOpen,
-                pk to (data[pk] ?: emptyList()).filter { p -> prevOpen.none { it.id == p.id } }
-            ))
-        }) { Text("Move ${prevOpen.size} unfinished from yesterday") }
         if (done > 0) TextButton(onClick = {
             // Clearing keeps completed tasks in History (marked Cleared)
             put(mapOf(key to all.map { if (it.done && it.hidden == 0) it.copy(hidden = 2) else it }))
