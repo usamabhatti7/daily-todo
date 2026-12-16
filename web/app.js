@@ -1,6 +1,56 @@
 (function(){
   // Pages cannot send frame-ancestors headers, so refuse to run inside someone else’s frame
   if(window.top!==window.self){document.documentElement.style.display="none";try{window.top.location=window.self.location.href;}catch(e){}return;}
+  // ---- Appearance: mode, themes and custom colors (applies to the whole app) ----
+  var THEME_KEY="daily-todo-theme-v1";
+  var PRESETS=[
+    {id:"teal",name:"Teal",l:{accent:"#0e7466",bg:"#e9eef3",surface:"#ffffff",ink:"#14202c"},d:{accent:"#3cc4ae",bg:"#0f1720",surface:"#17222e",ink:"#e8eef4"}},
+    {id:"ocean",name:"Ocean",l:{accent:"#1d4ed8",bg:"#e8eef8",surface:"#ffffff",ink:"#0f1b33"},d:{accent:"#7ab4f0",bg:"#0b1424",surface:"#13203a",ink:"#e6eefb"}},
+    {id:"forest",name:"Forest",l:{accent:"#2f7d32",bg:"#eaf1e8",surface:"#ffffff",ink:"#14261a"},d:{accent:"#7ed385",bg:"#0e1a12",surface:"#162a1c",ink:"#e4f1e6"}},
+    {id:"sunset",name:"Sunset",l:{accent:"#c2410c",bg:"#f6ede6",surface:"#ffffff",ink:"#2a1a12"},d:{accent:"#fb923c",bg:"#1c120c",surface:"#2a1b12",ink:"#f6e9e0"}},
+    {id:"rose",name:"Rose",l:{accent:"#be185d",bg:"#f7e9f0",surface:"#ffffff",ink:"#2a1220"},d:{accent:"#f472b6",bg:"#1b0f17",surface:"#2a1824",ink:"#f8e7f0"}},
+    {id:"graphite",name:"Graphite",l:{accent:"#475569",bg:"#eceef1",surface:"#ffffff",ink:"#1a1f26"},d:{accent:"#94a3b8",bg:"#101214",surface:"#1a1d21",ink:"#e9ebee"}}
+  ];
+  var HEX=/^#[0-9a-fA-F]{6}$/;
+  var theme={mode:"system",preset:"teal",custom:null};
+  try{
+    var tr=JSON.parse(localStorage.getItem(THEME_KEY)||"null");
+    if(tr&&typeof tr==="object"){
+      if(["system","light","dark"].indexOf(tr.mode)>=0)theme.mode=tr.mode;
+      if(PRESETS.some(function(p){return p.id===tr.preset;}))theme.preset=tr.preset;
+      if(tr.custom&&typeof tr.custom==="object"&&["accent","bg","surface","ink"].every(function(k){return typeof tr.custom[k]==="string"&&HEX.test(tr.custom[k]);}))
+        theme.custom={accent:tr.custom.accent,bg:tr.custom.bg,surface:tr.custom.surface,ink:tr.custom.ink};
+    }
+  }catch(e){}
+  function saveTheme(){try{localStorage.setItem(THEME_KEY,JSON.stringify(theme));}catch(e){}}
+  var darkQuery=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;
+  function isDark(){return theme.mode==="dark"||(theme.mode==="system"&&!!darkQuery&&darkQuery.matches);}
+  function paletteNow(){
+    var p=PRESETS.filter(function(x){return x.id===theme.preset;})[0]||PRESETS[0];
+    return theme.custom?theme.custom:(isDark()?p.d:p.l);
+  }
+  function lin(c){c/=255;return c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4);}
+  function lum(h){var n=parseInt(h.slice(1),16);return 0.2126*lin((n>>16)&255)+0.7152*lin((n>>8)&255)+0.0722*lin(n&255);}
+  function mix(a,b,t){
+    var x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16),o=0;
+    [16,8,0].forEach(function(s){var p=(x>>s)&255,q=(y>>s)&255;o=(o<<8)|Math.round(p+(q-p)*t);});
+    return "#"+("000000"+o.toString(16)).slice(-6);
+  }
+  function applyTheme(){
+    var c=paletteNow(), root=document.documentElement, s=root.style;
+    root.dataset.theme=isDark()?"dark":"light";
+    s.setProperty("--accent",c.accent); s.setProperty("--bg",c.bg); s.setProperty("--surface",c.surface); s.setProperty("--ink",c.ink);
+    s.setProperty("--accent-ink",lum(c.accent)>0.35?"#10141a":"#ffffff");
+    s.setProperty("--muted",mix(c.ink,c.bg,0.42));
+    s.setProperty("--line",mix(c.surface,c.ink,0.16));
+    s.setProperty("--track",mix(c.surface,c.ink,0.14));
+    s.colorScheme=lum(c.bg)<0.4?"dark":"light";
+  }
+  applyTheme();
+  if(darkQuery){
+    var onSystemTheme=function(){if(theme.mode==="system"){applyTheme();if(document.body.classList.contains("colors"))renderColors();}};
+    if(darkQuery.addEventListener)darkQuery.addEventListener("change",onSystemTheme);else if(darkQuery.addListener)darkQuery.addListener(onSystemTheme);
+  }
   var KEY="daily-todo-v1";
   var state={tasks:{}};
   function clean(p){
@@ -48,7 +98,8 @@
     if(card){card.classList.remove("glow");void card.offsetWidth;card.classList.add("glow");}
     if(REDUCED)return;
     var r=bar.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
-    var colors=["#0e7466","#3cc4ae","#facc15","#fb923c","#7ab4f0","#c2410c"];
+    var acc=(getComputedStyle(document.documentElement).getPropertyValue("--accent")||"").trim()||"#0e7466";
+    var colors=[acc,"#3cc4ae","#facc15","#fb923c","#7ab4f0","#c2410c"];
     for(var i=0;i<30;i++){
       var e=document.createElement("span"); e.className="conf";
       var a=Math.random()*Math.PI*2, d=80+Math.random()*160;
@@ -183,18 +234,70 @@
       box.appendChild(row);
     });
   }
-  function setView(h){
-    document.body.classList.toggle("hist",h);
-    $("tabDay").setAttribute("aria-pressed",h?"false":"true");
-    $("tabHist").setAttribute("aria-pressed",h?"true":"false");
-    editing=null; fx.histIn=h; render();
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+  function renderColors(){
+    var box=$("viewColors"); box.textContent="";
+    var pal=paletteNow();
+    var s1=el("div","cs-section"); s1.appendChild(el("h3",null,"Mode"));
+    var r1=el("div","cs-row");
+    [["system","System"],["light","Light"],["dark","Dark"]].forEach(function(m){
+      var b=el("button","chip cs-chip",m[1]); b.type="button";
+      b.setAttribute("aria-pressed",theme.mode===m[0]?"true":"false");
+      b.onclick=function(){theme.mode=m[0];saveTheme();applyTheme();renderColors();};
+      r1.appendChild(b);
+    });
+    s1.appendChild(r1); box.appendChild(s1);
+
+    var s2=el("div","cs-section"); s2.appendChild(el("h3",null,"Themes"));
+    var grid=el("div","presets");
+    PRESETS.forEach(function(p){
+      var c=isDark()?p.d:p.l, b=el("button","preset"); b.type="button";
+      b.setAttribute("aria-pressed",(!theme.custom&&theme.preset===p.id)?"true":"false");
+      var sw=el("span","swatches");
+      [c.bg,c.surface,c.accent,c.ink].forEach(function(col){var d=el("span","sw");d.style.background=col;sw.appendChild(d);});
+      b.appendChild(sw); b.appendChild(el("span",null,p.name));
+      b.onclick=function(){theme.preset=p.id;theme.custom=null;saveTheme();applyTheme();renderColors();};
+      grid.appendChild(b);
+    });
+    s2.appendChild(grid); box.appendChild(s2);
+
+    var s3=el("div","cs-section"); s3.appendChild(el("h3",null,"Custom colors"));
+    s3.appendChild(el("p","cs-note","Pick any color. Changes apply to the whole app at once and are saved on this device."));
+    var cg=el("div","custom-grid");
+    [["accent","Accent"],["bg","Background"],["surface","Cards"],["ink","Text"]].forEach(function(f){
+      var lab=el("label",null,f[1]), inp=el("input"); inp.type="color"; inp.value=pal[f[0]];
+      inp.setAttribute("aria-label",f[1]+" color");
+      inp.oninput=function(){
+        var base=paletteNow();
+        theme.custom={accent:base.accent,bg:base.bg,surface:base.surface,ink:base.ink};
+        theme.custom[f[0]]=inp.value; saveTheme(); applyTheme();
+      };
+      inp.onchange=function(){renderColors();};
+      lab.appendChild(inp); cg.appendChild(lab);
+    });
+    s3.appendChild(cg);
+    var reset=el("button","chip","Reset to default"); reset.type="button";
+    reset.onclick=function(){theme.mode="system";theme.preset="teal";theme.custom=null;saveTheme();applyTheme();renderColors();};
+    s3.appendChild(reset); box.appendChild(s3);
+  }
+  function setView(v){
+    var hist=(v===true||v==="hist"), colors=(v==="colors");
+    document.body.classList.toggle("hist",hist);
+    document.body.classList.toggle("colors",colors);
+    $("tabDay").setAttribute("aria-pressed",(!hist&&!colors)?"true":"false");
+    $("tabHist").setAttribute("aria-pressed",hist?"true":"false");
+    $("tabColors").setAttribute("aria-pressed",colors?"true":"false");
+    editing=null; fx.histIn=hist; render();
+    if(colors)renderColors();
   }
   $("tabDay").onclick=function(){setView(false);};
   $("tabHist").onclick=function(){setView(true);};
+  $("tabColors").onclick=function(){setView("colors");};
   $("q").oninput=renderHist; $("hf").onchange=renderHist;
   // ---- Update check (Windows app only) ----
   var RELEASES_API="https://api.github.com/repos/usamabhatti7/daily-todo/releases/latest";
   var RELEASES_PREFIX="https://github.com/usamabhatti7/daily-todo/releases/";
+  var PROFILE_URL="https://github.com/usamabhatti7";
   var isDesktop=!!window.__TAURI_INTERNALS__;
   function currentVersion(){
     var el=document.querySelector(".ver"), m=/v(\d+(?:\.\d+)*)/.exec(el?el.textContent:"");
@@ -216,7 +319,7 @@
   }
   function hideUpdate(){$("update").classList.remove("show");}
   function openExternal(url){
-    if(url.indexOf(RELEASES_PREFIX)!==0)return;
+    if(url.indexOf(RELEASES_PREFIX)!==0&&url!==PROFILE_URL&&url.indexOf(PROFILE_URL+"/")!==0)return;
     try{
       window.__TAURI_INTERNALS__.invoke("plugin:opener|open_url",{url:url}).catch(function(){
         showUpdate("Couldn\u2019t open your browser. Download it here: "+url,[{label:"OK",run:hideUpdate}]);
@@ -256,6 +359,7 @@
   }
   if(isDesktop){
     document.body.classList.add("desktop");
+    $("ghLink").onclick=function(e){e.preventDefault();openExternal(this.href);};
     $("checkUpd").onclick=function(){checkUpdates(true);};
     setTimeout(function(){checkUpdates(false);},1500);
   }

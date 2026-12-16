@@ -18,12 +18,18 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
@@ -61,6 +67,33 @@ class Store(ctx: Context) {
     var theme: Int
         get() = sp.getInt("theme", 0).coerceIn(0, 2)
         set(v) { sp.edit().putInt("theme", v).apply() }
+
+    fun appearance(): Appearance {
+        val raw = sp.getString("appearance", null) ?: return Appearance(mode = theme)
+        return try {
+            val o = JSONObject(raw)
+            var custom: CustomColors? = null
+            val c = o.optJSONObject("custom")
+            if (c != null) {
+                val a = c.optString("accent")
+                val b = c.optString("bg")
+                val s = c.optString("surface")
+                val i = c.optString("ink")
+                if (hexOk(a) && hexOk(b) && hexOk(s) && hexOk(i)) custom = CustomColors(a, b, s, i)
+            }
+            Appearance(o.optInt("mode", 0).coerceIn(0, 2), o.optInt("preset", 0).coerceIn(0, Presets.size - 1), custom)
+        } catch (e: Exception) {
+            Appearance(mode = theme)
+        }
+    }
+
+    fun saveAppearance(a: Appearance) {
+        val o = JSONObject().put("mode", a.mode).put("preset", a.preset)
+        a.custom?.let {
+            o.put("custom", JSONObject().put("accent", it.accent).put("bg", it.bg).put("surface", it.surface).put("ink", it.ink))
+        }
+        sp.edit().putString("appearance", o.toString()).apply()
+    }
 
     fun load(): Map<String, List<Task>> {
         val raw = sp.getString("data", null) ?: return emptyMap()
@@ -108,6 +141,63 @@ class Store(ctx: Context) {
     }
 }
 
+data class CustomColors(val accent: String, val bg: String, val surface: String, val ink: String)
+
+// mode: 0 system, 1 light, 2 dark. preset indexes Presets. custom overrides the preset when set.
+data class Appearance(val mode: Int = 0, val preset: Int = 0, val custom: CustomColors? = null)
+
+data class Palette(val accent: Color, val bg: Color, val surface: Color, val ink: Color)
+
+class Preset(val name: String, val light: Palette, val dark: Palette)
+
+val Presets = listOf(
+    Preset("Teal",
+        Palette(Color(0xFF0E7466), Color(0xFFE9EEF3), Color(0xFFFFFFFF), Color(0xFF14202C)),
+        Palette(Color(0xFF3CC4AE), Color(0xFF0F1720), Color(0xFF17222E), Color(0xFFE8EEF4))),
+    Preset("Ocean",
+        Palette(Color(0xFF1D4ED8), Color(0xFFE8EEF8), Color(0xFFFFFFFF), Color(0xFF0F1B33)),
+        Palette(Color(0xFF7AB4F0), Color(0xFF0B1424), Color(0xFF13203A), Color(0xFFE6EEFB))),
+    Preset("Forest",
+        Palette(Color(0xFF2F7D32), Color(0xFFEAF1E8), Color(0xFFFFFFFF), Color(0xFF14261A)),
+        Palette(Color(0xFF7ED385), Color(0xFF0E1A12), Color(0xFF162A1C), Color(0xFFE4F1E6))),
+    Preset("Sunset",
+        Palette(Color(0xFFC2410C), Color(0xFFF6EDE6), Color(0xFFFFFFFF), Color(0xFF2A1A12)),
+        Palette(Color(0xFFFB923C), Color(0xFF1C120C), Color(0xFF2A1B12), Color(0xFFF6E9E0))),
+    Preset("Rose",
+        Palette(Color(0xFFBE185D), Color(0xFFF7E9F0), Color(0xFFFFFFFF), Color(0xFF2A1220)),
+        Palette(Color(0xFFF472B6), Color(0xFF1B0F17), Color(0xFF2A1824), Color(0xFFF8E7F0))),
+    Preset("Graphite",
+        Palette(Color(0xFF475569), Color(0xFFECEEF1), Color(0xFFFFFFFF), Color(0xFF1A1F26)),
+        Palette(Color(0xFF94A3B8), Color(0xFF101214), Color(0xFF1A1D21), Color(0xFFE9EBEE)))
+)
+
+private val hexRegex = Regex("^#[0-9A-Fa-f]{6}$")
+fun hexOk(s: String): Boolean = hexRegex.matches(s)
+fun parseHex(s: String): Color = Color(android.graphics.Color.parseColor(s))
+fun toHex(c: Color): String = String.format("#%06X", c.toArgb() and 0xFFFFFF)
+
+fun paletteFor(a: Appearance, dark: Boolean): Palette {
+    val c = a.custom
+    if (c != null) return Palette(parseHex(c.accent), parseHex(c.bg), parseHex(c.surface), parseHex(c.ink))
+    val p = Presets[a.preset.coerceIn(0, Presets.size - 1)]
+    return if (dark) p.dark else p.light
+}
+
+fun schemeFor(p: Palette, dark: Boolean): ColorScheme {
+    val onAccent = if (p.accent.luminance() > 0.35f) Color(0xFF10141A) else Color.White
+    val base = if (dark) darkColorScheme() else lightColorScheme()
+    return base.copy(
+        primary = p.accent, onPrimary = onAccent,
+        secondaryContainer = lerp(p.surface, p.accent, 0.25f), onSecondaryContainer = p.ink,
+        background = p.bg, onBackground = p.ink,
+        surface = p.surface, onSurface = p.ink,
+        surfaceVariant = lerp(p.surface, p.ink, 0.08f), onSurfaceVariant = lerp(p.ink, p.surface, 0.3f),
+        surfaceContainer = p.surface, surfaceContainerHigh = p.surface,
+        surfaceContainerHighest = lerp(p.surface, p.ink, 0.06f),
+        outline = lerp(p.ink, p.bg, 0.55f)
+    )
+}
+
 private val LightScheme = lightColorScheme(
     primary = Color(0xFF0E7466), onPrimary = Color.White,
     secondaryContainer = Color(0xFFCDEBE5), onSecondaryContainer = Color(0xFF0B3B34),
@@ -123,6 +213,11 @@ private val DarkScheme = darkColorScheme(
 
 @Composable
 fun AppTheme(dark: Boolean, content: @Composable () -> Unit) {
+    AppTheme(dark, if (dark) DarkScheme else LightScheme, content)
+}
+
+@Composable
+fun AppTheme(dark: Boolean, scheme: ColorScheme, content: @Composable () -> Unit) {
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
@@ -132,7 +227,7 @@ fun AppTheme(dark: Boolean, content: @Composable () -> Unit) {
             controller.isAppearanceLightNavigationBars = !dark
         }
     }
-    MaterialTheme(colorScheme = if (dark) DarkScheme else LightScheme) {
+    MaterialTheme(colorScheme = scheme) {
         Surface(color = MaterialTheme.colorScheme.background, content = content)
     }
 }
@@ -150,14 +245,16 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val store = Store(this)
         setContent {
-            var mode by remember { mutableIntStateOf(store.theme) }
-            val dark = when (mode) {
+            var appearance by remember { mutableStateOf(store.appearance()) }
+            val sysDark = isSystemInDarkTheme()
+            val dark = when (appearance.mode) {
                 1 -> false
                 2 -> true
-                else -> isSystemInDarkTheme()
+                else -> sysDark
             }
-            AppTheme(dark) {
-                TodoApp(store, mode, resumeTick) { m -> mode = m; store.theme = m }
+            val palette = paletteFor(appearance, dark)
+            AppTheme(palette.bg.luminance() < 0.4f, schemeFor(palette, dark)) {
+                TodoApp(store, appearance, resumeTick) { a -> appearance = a; store.saveAppearance(a) }
             }
         }
     }
@@ -183,17 +280,89 @@ fun carryOver(data: Map<String, List<Task>>, today: LocalDate): Pair<Map<String,
 }
 
 @Composable
-fun ThemeMenu(mode: Int, onTheme: (Int) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        TextButton(onClick = { open = true }) { Text("Theme") }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            listOf("System default", "Light", "Dark").forEachIndexed { i, label ->
-                DropdownMenuItem(
-                    text = { Text((if (mode == i) "\u2713  " else "     ") + label) },
-                    onClick = { onTheme(i); open = false }
-                )
+fun SectionCard(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, fontWeight = FontWeight.Bold)
+            content()
+        }
+    }
+}
+
+@Composable
+fun HexField(label: String, value: String, onValue: (String) -> Unit) {
+    val ok = hexOk(value)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(
+            Modifier.size(32.dp).clip(CircleShape)
+                .background(if (ok) parseHex(value) else Color.Transparent)
+                .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+        )
+        OutlinedTextField(
+            value, onValue, Modifier.weight(1f), singleLine = true,
+            label = { Text(label) }, isError = !ok
+        )
+    }
+}
+
+@Composable
+fun ColumnScope.ColorsScreen(appearance: Appearance, dark: Boolean, onChange: (Appearance) -> Unit) {
+    val pal = paletteFor(appearance, dark)
+    var accentTxt by remember(pal) { mutableStateOf(toHex(pal.accent)) }
+    var bgTxt by remember(pal) { mutableStateOf(toHex(pal.bg)) }
+    var surfTxt by remember(pal) { mutableStateOf(toHex(pal.surface)) }
+    var inkTxt by remember(pal) { mutableStateOf(toHex(pal.ink)) }
+
+    fun setCustom(a: String, b: String, s: String, i: String) {
+        if (hexOk(a) && hexOk(b) && hexOk(s) && hexOk(i)) {
+            onChange(appearance.copy(custom = CustomColors(a.uppercase(), b.uppercase(), s.uppercase(), i.uppercase())))
+        }
+    }
+
+    Column(
+        Modifier.weight(1f).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        SectionCard("Mode") {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("System", "Light", "Dark").forEachIndexed { i, l ->
+                    FilterChip(selected = appearance.mode == i, onClick = { onChange(appearance.copy(mode = i)) }, label = { Text(l) })
+                }
             }
+        }
+        SectionCard("Themes") {
+            Presets.forEachIndexed { i, p ->
+                val c = if (dark) p.dark else p.light
+                val selected = appearance.custom == null && appearance.preset == i
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+                        .clickable { onChange(appearance.copy(preset = i, custom = null)) }.padding(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    listOf(c.bg, c.surface, c.accent, c.ink).forEach { col ->
+                        Box(
+                            Modifier.padding(end = 6.dp).size(20.dp).clip(CircleShape).background(col)
+                                .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                        )
+                    }
+                    Text(
+                        p.name, Modifier.weight(1f).padding(start = 6.dp),
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+                    )
+                    if (selected) Text("\u2713", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        SectionCard("Custom colors") {
+            Text(
+                "Type a color as #RRGGBB. It applies to the whole app and is saved on this device.",
+                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f)
+            )
+            HexField("Accent", accentTxt) { accentTxt = it; setCustom(it, bgTxt, surfTxt, inkTxt) }
+            HexField("Background", bgTxt) { bgTxt = it; setCustom(accentTxt, it, surfTxt, inkTxt) }
+            HexField("Cards", surfTxt) { surfTxt = it; setCustom(accentTxt, bgTxt, it, inkTxt) }
+            HexField("Text", inkTxt) { inkTxt = it; setCustom(accentTxt, bgTxt, surfTxt, it) }
+            TextButton(onClick = { onChange(Appearance()) }) { Text("Reset to default") }
         }
     }
 }
@@ -256,6 +425,7 @@ fun CompactCalendar(selected: LocalDate, onPick: (LocalDate) -> Unit) {
 // ---------- Update check (GitHub Releases) ----------
 private const val RELEASES_API = "https://api.github.com/repos/usamabhatti7/daily-todo/releases/latest"
 private const val RELEASES_PREFIX = "https://github.com/usamabhatti7/daily-todo/releases/"
+private const val PROFILE_URL = "https://github.com/usamabhatti7"
 
 sealed class UpdateState {
     object Checking : UpdateState()
@@ -326,7 +496,7 @@ fun checkForUpdate(current: String, onResult: (UpdateState) -> Unit) {
 }
 
 fun openUrl(ctx: Context, url: String) {
-    if (!url.startsWith(RELEASES_PREFIX)) return
+    if (!url.startsWith(RELEASES_PREFIX) && url != PROFILE_URL) return
     try {
         ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     } catch (e: Exception) {
@@ -344,7 +514,7 @@ fun appVersion(): String {
 }
 
 @Composable
-fun TodoApp(store: Store, themeMode: Int = 0, resumeTick: Int = 0, onTheme: (Int) -> Unit = {}) {
+fun TodoApp(store: Store, appearance: Appearance = Appearance(), resumeTick: Int = 0, onAppearance: (Appearance) -> Unit = {}) {
     var data by remember { mutableStateOf(store.load()) }
     var day by remember { mutableStateOf(LocalDate.now()) }
     var tab by remember { mutableIntStateOf(0) }
@@ -352,6 +522,12 @@ fun TodoApp(store: Store, themeMode: Int = 0, resumeTick: Int = 0, onTheme: (Int
     var updateState by remember { mutableStateOf<UpdateState?>(null) }
     val ver = appVersion()
     val ctx = LocalContext.current
+    val sysDark = isSystemInDarkTheme()
+    val dark = when (appearance.mode) {
+        1 -> false
+        2 -> true
+        else -> sysDark
+    }
 
     fun put(changes: Map<String, List<Task>>) { data = data + changes; store.save(data) }
 
@@ -379,25 +555,37 @@ fun TodoApp(store: Store, themeMode: Int = 0, resumeTick: Int = 0, onTheme: (Int
             TabRow(selectedTabIndex = tab, modifier = Modifier.weight(1f), containerColor = Color.Transparent) {
                 Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text("Tasks") })
                 Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("History") })
+                Tab(selected = tab == 2, onClick = { tab = 2 }, text = { Text("Colors") })
             }
-            ThemeMenu(themeMode, onTheme)
             TextButton(onClick = {
                 updateState = UpdateState.Checking
                 checkForUpdate(ver) { updateState = it }
             }) { Text("Updates") }
         }
         Spacer(Modifier.height(8.dp))
-        if (tab == 0) {
-            DayScreen(data, day, { day = it }, ::put)
-        } else {
-            HistoryScreen(data, ::put) { d -> day = d; tab = 0 }
+        when (tab) {
+            0 -> DayScreen(data, day, { day = it }, ::put)
+            1 -> HistoryScreen(data, ::put) { d -> day = d; tab = 0 }
+            else -> ColorsScreen(appearance, dark, onAppearance)
         }
+        val muted = MaterialTheme.colorScheme.onBackground.copy(alpha = .55f)
         Text(
-            if (ver.isEmpty()) "Daily To-Do \u00B7 UB Labs" else "Daily To-Do v$ver \u00B7 UB Labs",
-            fontSize = 12.sp, textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = .55f),
+            if (ver.isEmpty()) "Daily To-Do" else "Daily To-Do v$ver",
+            fontSize = 12.sp, textAlign = TextAlign.Center, color = muted,
             modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
         )
+        Row(
+            Modifier.fillMaxWidth().padding(top = 2.dp),
+            horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Created by Usama Bhatti \u00B7 UB Labs", fontSize = 12.sp, color = muted)
+            Icon(
+                painter = painterResource(R.drawable.ic_github),
+                contentDescription = "Usama Bhatti on GitHub",
+                tint = muted,
+                modifier = Modifier.padding(start = 6.dp).size(18.dp).clip(CircleShape).clickable { openUrl(ctx, PROFILE_URL) }
+            )
+        }
     }
 
     updateState?.let { st ->

@@ -1,5 +1,12 @@
 # Daily To-Do changelog
 
+## v2.8
+- New Colors section in every app: mode (System, Light, Dark), six ready-made themes (Teal, Ocean, Forest, Sunset, Rose, Graphite) and fully custom colors for accent, background, cards and text. The choice changes the whole app and is remembered
+- Footer shows "Created by Usama Bhatti · UB Labs" with a small GitHub logo that opens github.com/usamabhatti7
+- Windows: the app may now also open the author's GitHub profile in the browser (scoped in the capability file)
+- Android: the Theme menu is replaced by the Colors tab, and the earlier Light, Dark or System choice is kept
+- The logo, progress glow and confetti follow the chosen accent color
+
 ## v2.7
 - Unfinished tasks from earlier days now move to today automatically, in the Windows, web and Android apps
 - It happens when the app starts, when it returns to the foreground, and (Windows and web) when the clock passes midnight

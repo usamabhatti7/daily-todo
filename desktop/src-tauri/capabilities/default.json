@@ -1,6 +1,6 @@
 {
   "identifier": "default",
-  "description": "The app may only open this repository's release pages in the browser.",
+  "description": "The app may only open this repository's release pages and the author's GitHub profile in the browser.",
   "windows": [
     "main"
   ],
@@ -13,6 +13,12 @@
         },
         {
           "url": "https://github.com/usamabhatti7/daily-todo/releases/**"
+        },
+        {
+          "url": "https://github.com/usamabhatti7"
+        },
+        {
+          "url": "https://github.com/usamabhatti7/*"
         }
       ]
     }

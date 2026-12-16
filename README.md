@@ -56,7 +56,7 @@ Daily To-Do keeps one task list per day. Tasks carry a priority, a progress bar 
 | Calendar to jump to any day | ✅ | ✅ | ✅ |
 | Unfinished tasks moved to today automatically | ✅ | ✅ | ✅ |
 | Animations and a confetti burst when the day is complete | ✅ | ✅ | — |
-| Light and dark appearance | follows system | follows system | System, Light or Dark |
+| Colors: light, dark or system, six themes and custom colors | ✅ | ✅ | ✅ |
 | Update check | automatic at start | not needed | Updates button |
 | Storage | on the device | in the browser | on the device |
 

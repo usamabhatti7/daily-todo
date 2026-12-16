@@ -35,7 +35,7 @@ Status values: **OK** (no action needed), **Fixed** (changed in v2.5), **Accepte
 | ID | Finding | Risk | Status |
 |---|---|---|---|
 | D1 | Strict Content Security Policy in `tauri.conf.json`. | Script injection | OK |
-| D2 | The global Tauri API is off. The only plugin is the opener, limited by `capabilities/default.json` to this repository's release pages. No file, shell, process or network commands are exposed to the page. | Privilege escalation | OK |
+| D2 | The global Tauri API is off. The only plugin is the opener, limited by `capabilities/default.json` to this repository's release pages and the author's GitHub profile. No file, shell, process or network commands are exposed to the page. | Privilege escalation | OK |
 | D3 | The installer installs per user and does not ask for administrator rights. | Privilege | OK |
 | D4 | Updates are never installed automatically. The app opens the download in the browser and the user starts the installer, so there is no remote code path through an updater. | Remote code execution | OK |
 | D5 | The installer is not signed with a code-signing certificate. Windows SmartScreen warns about an unknown publisher, and authenticity rests on the checksum file. | Trust | Open: needs a code-signing certificate |
